@@ -4,7 +4,7 @@ CloudFormation has no resource for Transcribe vocabularies, so this runs once
 after `sam deploy`, using the stack's media bucket.
 
 Usage:
-  python scripts/setup_vocabulary.py --bucket <MediaBucketName> [--region ap-south-1]
+  python scripts/setup_vocabulary.py --bucket <MediaBucketName> [--region ap-southeast-2]
 """
 
 import argparse
@@ -15,12 +15,12 @@ import boto3
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 VOCAB_FILE = ROOT / "backend" / "vocabulary" / "telugu_cooking.txt"
-VOCAB_NAME = "andaaz-telugu-cooking"
+VOCAB_NAME = "chitikedu-telugu-cooking"
 KEY = "vocabulary/telugu_cooking.txt"
 
 p = argparse.ArgumentParser()
 p.add_argument("--bucket", required=True)
-p.add_argument("--region", default="ap-south-1")
+p.add_argument("--region", default="ap-southeast-2")
 a = p.parse_args()
 
 s3 = boto3.client("s3", region_name=a.region)

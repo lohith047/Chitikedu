@@ -1,8 +1,8 @@
-# Andaaz Se
+# Chitikedu (చిటికెడు)
 
 > Ammamma doesn't measure. She knows by feel.
 
-**Andaaz Se** turns a recording of a grandparent cooking and talking through a festive-season dish
+**Chitikedu** (Telugu for *"a pinch"*) turns a recording of a grandparent cooking and talking through a festive-season dish
 (Sankranti ariselu and sakinalu, gajar ka halwa, pinni…) in **Telugu, Hindi, Tamil or English, or a
 mix of them**, into a recipe a beginner can actually follow. It keeps her words, her "konchem"
 or "thoda sa", and shows a still frame of how the food should look at each stage.
@@ -22,7 +22,7 @@ forces fake precision ("2.5 tbsp"), and the beginner ends up guessing.
    (Telugu `te-IN`, Hindi `hi-IN`, Tamil `ta-IN`, English `en-IN`). For a mixed choice such as
    Telugu + English, Transcribe's multi-language identification handles switching mid-sentence.
 3. A **Strands agent on Amazon Bedrock** structures it into a recipe:
-   - quantities **kept as said** ("konchem", "chitikedu", "thoda sa") and flagged as *andaaz*, with an estimate only when the transcript supports one
+   - quantities **kept as said** ("konchem", "chitikedu", "thoda sa") and flagged as *by feel*, with an estimate only when the transcript supports one
    - steps with **sensory doneness cues** (colour, smell, sound, texture)
    - a **cue timestamp** per step, where the cook says "ila undali" or "aisa dikhna chahiye"
    - **questions for the cook** wherever a gesture ("intha", "ila", "itna", "aisa") couldn't be heard
@@ -83,12 +83,12 @@ python scripts/run_agent_local.py samples/sample_segments.json --dish "Gajar ka 
 # 2. Deploy the backend
 cd backend
 sam build
-sam deploy --guided          # region ap-south-1 recommended; accept defaults
+sam deploy --guided          # region: the one your AWS account uses (ours: ap-southeast-2)
 
 # 2b. Register the Telugu cooking vocabulary with Transcribe, then redeploy with it
 cd ..
 python scripts/setup_vocabulary.py --bucket <MediaBucketName output>
-cd backend && sam deploy --parameter-overrides TeluguVocabularyName=andaaz-telugu-cooking
+cd backend && sam deploy --parameter-overrides TeluguVocabularyName=chitikedu-telugu-cooking
 
 # 3. Point the frontend at the API and host it
 #    put the ApiUrl output into frontend/config.js, then deploy frontend/ to Amplify Hosting

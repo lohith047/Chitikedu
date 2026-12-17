@@ -50,7 +50,7 @@ def lambda_handler(event, context):
                 language_args["Settings"] = {"VocabularyName": VOCABULARIES[languages[0]]}
 
         transcribe.start_transcription_job(
-            TranscriptionJobName=f"andaaz-{recipe_id}",
+            TranscriptionJobName=f"chitikedu-{recipe_id}",
             Media={"MediaFileUri": f"s3://{bucket}/{key}"},
             MediaFormat=MEDIA_FORMATS.get(ext, "mp4"),
             OutputBucketName=bucket,

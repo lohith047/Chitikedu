@@ -24,7 +24,7 @@ p.add_argument("transcript")
 p.add_argument("--dish")
 p.add_argument("--cook")
 p.add_argument("--model")
-p.add_argument("--region", default="ap-south-1")
+p.add_argument("--region", default="ap-southeast-2")
 a = p.parse_args()
 
 doc = json.loads(pathlib.Path(a.transcript).read_text(encoding="utf-8"))

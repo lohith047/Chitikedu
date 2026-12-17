@@ -1,5 +1,5 @@
-// Andaaz Se frontend: plain JS, hash routing, no build step (hosted on AWS Amplify).
-const API = window.ANDAAZ_CONFIG.API_URL;
+// Chitikedu frontend: plain JS, hash routing, no build step (hosted on AWS Amplify).
+const API = window.CHITIKEDU_CONFIG.API_URL;
 const app = document.getElementById("app");
 
 const STATUS_TEXT = {
@@ -174,7 +174,7 @@ async function renderRecipe(id) {
             (g) => `<li>
               <span class="name">${esc(g.name)}${g.local_name ? ` <i>(${esc(g.local_name)})</i>` : ""}</span>
               <span class="qty">${esc(g.quantity_as_said || "")}
-                ${g.is_andaaz ? `<span class="andaaz" title="Estimated by feel">andaaz</span>` : ""}
+                ${g.is_by_feel ? `<span class="byfeel" title="She measures this by feel">by feel</span>` : ""}
                 ${g.beginner_estimate ? `<small>≈ ${esc(g.beginner_estimate)}</small>` : ""}</span>
             </li>`
           )

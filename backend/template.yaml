@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  Andaaz Se - turn a grandparent's spoken recipe into a recipe a beginner can follow.
+  Chitikedu - turn a grandparent's spoken recipe into a recipe a beginner can follow.
   S3 (recordings) -> Transcribe (hi-IN/en-IN) -> EventBridge -> Strands agent on Bedrock -> DynamoDB.
 
 Parameters:
@@ -34,13 +34,13 @@ Globals:
     Environment:
       Variables:
         TABLE_NAME: !Ref RecipesTable
-        BUCKET_NAME: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+        BUCKET_NAME: !Sub "chitikedu-media-${AWS::AccountId}-${AWS::Region}"
 
 Resources:
   MediaBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+      BucketName: !Sub "chitikedu-media-${AWS::AccountId}-${AWS::Region}"
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -80,7 +80,7 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref RecipesTable }
         - S3CrudPolicy:
-            BucketName: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+            BucketName: !Sub "chitikedu-media-${AWS::AccountId}-${AWS::Region}"
         - LambdaInvokePolicy: { FunctionName: !Ref RecipeAgentFunction }
       Events:
         Create:
@@ -107,7 +107,7 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref RecipesTable }
         - S3CrudPolicy:
-            BucketName: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+            BucketName: !Sub "chitikedu-media-${AWS::AccountId}-${AWS::Region}"
         - Statement:
             - Effect: Allow
               Action: [transcribe:StartTranscriptionJob]
@@ -137,7 +137,7 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref RecipesTable }
         - S3ReadPolicy:
-            BucketName: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+            BucketName: !Sub "chitikedu-media-${AWS::AccountId}-${AWS::Region}"
         - Statement:
             - Effect: Allow
               Action:
@@ -153,7 +153,7 @@ Resources:
               detail-type: [Transcribe Job State Change]
               detail:
                 TranscriptionJobStatus: [COMPLETED, FAILED]
-                TranscriptionJobName: [{ prefix: andaaz- }]
+                TranscriptionJobName: [{ prefix: chitikedu- }]
 
   HttpApi:
     Type: AWS::Serverless::HttpApi

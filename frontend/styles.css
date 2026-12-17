@@ -88,7 +88,7 @@ audio { background: none; }
 .ingredients i { color: var(--muted); }
 .qty { text-align: right; }
 .qty small { display: block; color: var(--muted); }
-.andaaz {
+.byfeel {
   font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
   background: #fbe6d2; color: var(--carrot); padding: .05rem .45rem; border-radius: 6px; margin-left: .3rem;
 }

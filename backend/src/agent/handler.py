@@ -44,7 +44,7 @@ def lambda_handler(event, context):
     # Case 1: EventBridge "Transcribe Job State Change"
     if event.get("source") == "aws.transcribe":
         job_name = event["detail"]["TranscriptionJobName"]
-        recipe_id = job_name.removeprefix("andaaz-")
+        recipe_id = job_name.removeprefix("chitikedu-")
         if event["detail"]["TranscriptionJobStatus"] != "COMPLETED":
             _set_status(recipe_id, "FAILED", error="Transcription failed")
             return

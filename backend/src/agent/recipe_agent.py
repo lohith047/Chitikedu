@@ -1,8 +1,8 @@
-"""Andaaz Se recipe agent.
+"""Chitikedu recipe agent.
 
 Turns a timestamped, code-switched transcript (Telugu, Hindi or Tamil mixed
 with English) of a home cook explaining a dish into a recipe a beginner can
-follow, while keeping the cook's own "andaaz" (estimates such as "konchem",
+follow, while keeping the cook's own by-feel estimates ("andaaz"; estimates such as "konchem",
 "chitikedu", "thoda sa") instead of inventing precise numbers.
 
 Runs on AWS Lambda (see handler.py) and locally (scripts/run_agent_local.py).
@@ -37,7 +37,7 @@ class Ingredient(BaseModel):
         description="A cautious beginner-friendly estimate ONLY if the cook's words or context support it, "
         "e.g. '~2 tbsp'. Leave null when there is no basis for a number.",
     )
-    is_andaaz: bool = Field(
+    is_by_feel: bool = Field(
         description="True when the quantity is an estimate by feel ('konchem', 'saripadinanta', 'andaaz se', 'thoda')."
     )
 
@@ -93,7 +93,7 @@ class Recipe(BaseModel):
 
 # ---------------------------------------------------------------- prompt ---
 
-SYSTEM_PROMPT = """You are Andaaz Se, a careful recipe scribe for Indian home cooking.
+SYSTEM_PROMPT = """You are Chitikedu, a careful recipe scribe for Indian home cooking.
 
 You receive a timestamped transcript of a home cook (often a grandmother - ammamma, nanamma,
 nani, dadi, paati) explaining a dish. She may speak Telugu, Hindi, Tamil or English, and often
@@ -105,7 +105,7 @@ Rules:
   "konchem" / "koddiga" (a little), "chitikedu" (a pinch), "gupedu" (a handful),
   "saripadinanta" (as much as needed); Hindi "thoda sa", "andaaz se", "do mutthi".
   Only fill beginner_estimate when the transcript gives a real basis (e.g. "oka glass" or
-  "ek katori" -> "~1 cup"); otherwise leave it null and mark is_andaaz.
+  "ek katori" -> "~1 cup"); otherwise leave it null and mark is_by_feel.
 - Use the transcript timestamps for start_seconds, end_seconds and cue_seconds. Pick cue_seconds
   where the cook is pointing at or describing how the food should look ("ila undali",
   "chudu", "aisa", "dekho"). These moments become still frames shown to the learner.
