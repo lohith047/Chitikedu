@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# AWS SAM
+backend/.aws-sam/
+samconfig.toml
+
+# Secrets / local env
+.env
+*.env
+!.env.example
+
+# Media used for local testing (keep recordings out of git)
+media/
+*.mp4
+*.webm
+*.m4a
+*.wav
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Personal hackathon notes (not part of the project)
+aws_winter_hacks_2026_complete_guide.md

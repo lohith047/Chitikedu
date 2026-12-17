@@ -1,0 +1,173 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Andaaz Se - turn a grandparent's spoken recipe into a recipe a beginner can follow.
+  S3 (recordings) -> Transcribe (hi-IN/en-IN) -> EventBridge -> Strands agent on Bedrock -> DynamoDB.
+
+Parameters:
+  ModelId:
+    Type: String
+    Default: global.anthropic.claude-opus-5-5
+    Description: Bedrock model or inference-profile ID used by the Strands recipe agent.
+  BedrockRegion:
+    Type: String
+    Default: ""
+    Description: Region to call Bedrock in. Empty = same region as the stack.
+  TeluguVocabularyName:
+    Type: String
+    Default: ""
+    Description: Transcribe custom vocabulary for Telugu cooking words (create with scripts/setup_vocabulary.py).
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Frontend origin allowed by CORS (set to your Amplify URL after deploying it).
+
+Conditions:
+  UseStackRegionForBedrock: !Equals [!Ref BedrockRegion, ""]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 512
+    Timeout: 30
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref RecipesTable
+        BUCKET_NAME: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+
+Resources:
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [GET, PUT, HEAD]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            AllowedHeaders: ["*"]
+            MaxAge: 3600
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-hackathon-media
+            Status: Enabled
+            ExpirationInDays: 60
+
+  RecipesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: recipe_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: recipe_id
+          KeyType: HASH
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/core/
+      Handler: api.lambda_handler
+      Environment:
+        Variables:
+          AGENT_FUNCTION_NAME: !Ref RecipeAgentFunction
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref RecipesTable }
+        - S3CrudPolicy:
+            BucketName: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+        - LambdaInvokePolicy: { FunctionName: !Ref RecipeAgentFunction }
+      Events:
+        Create:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /recipes, Method: POST }
+        List:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /recipes, Method: GET }
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}", Method: GET }
+        Answers:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}/answers", Method: POST }
+
+  StartTranscriptionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/core/
+      Handler: start_transcription.lambda_handler
+      Environment:
+        Variables:
+          TELUGU_VOCABULARY_NAME: !Ref TeluguVocabularyName
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref RecipesTable }
+        - S3CrudPolicy:
+            BucketName: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob]
+              Resource: "*"
+      Events:
+        Upload:
+          Type: S3
+          Properties:
+            Bucket: !Ref MediaBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - { Name: prefix, Value: uploads/ }
+
+  RecipeAgentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/agent/
+      Handler: handler.lambda_handler
+      MemorySize: 1024
+      Timeout: 300
+      Environment:
+        Variables:
+          MODEL_ID: !Ref ModelId
+          BEDROCK_REGION: !If [UseStackRegionForBedrock, !Ref "AWS::Region", !Ref BedrockRegion]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref RecipesTable }
+        - S3ReadPolicy:
+            BucketName: !Sub "andaaz-se-media-${AWS::AccountId}-${AWS::Region}"
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              Resource: "*"
+      Events:
+        TranscriptionDone:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [aws.transcribe]
+              detail-type: [Transcribe Job State Change]
+              detail:
+                TranscriptionJobStatus: [COMPLETED, FAILED]
+                TranscriptionJobName: [{ prefix: andaaz- }]
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the frontend (paste into frontend/config.js)
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  MediaBucketName:
+    Value: !Ref MediaBucket
+  RecipesTableName:
+    Value: !Ref RecipesTable
